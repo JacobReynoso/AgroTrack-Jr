@@ -1,0 +1,32 @@
+// AgroTrack - plantilla de configuración del dispositivo.
+// Copiar como include/config.h (ignorado por git) y completar los valores.
+// NUNCA subir config.h al repositorio.
+#pragma once
+
+// Red Wi-Fi
+#define WIFI_SSID      "nombre-de-la-red"
+#define WIFI_PASSWORD  "contrasena-de-la-red"
+
+// Endpoint de ingesta en API Gateway (stage prod + /telemetry)
+#define API_URL        "https://<api-id>.execute-api.<region>.amazonaws.com/prod/telemetry"
+
+// Identificadores registrados en el backend
+#define DEVICE_ID      "AGT-ESP32-001"
+#define SHIPMENT_ID    "ENV-2026-001"
+
+// Intervalo de transmisión (ms)
+#define SEND_INTERVAL_MS 60000UL
+
+// Pines del GPS NEO-6M (UART2) y del sensor SHT31 (I2C)
+#define GPS_RX_PIN     16
+#define GPS_TX_PIN     17
+#define GPS_BAUD       9600
+#define SHT31_ADDRESS  0x44
+
+// Certificado raíz que firma el dominio de API Gateway (Amazon Root CA 1, formato PEM).
+// Se descarga de https://www.amazontrust.com/repository/AmazonRootCA1.pem
+static const char ROOT_CA[] = R"PEM(
+-----BEGIN CERTIFICATE-----
+pegar-aqui-el-certificado
+-----END CERTIFICATE-----
+)PEM";
