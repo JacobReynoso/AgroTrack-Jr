@@ -1,0 +1,787 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AgroTrack API",
+    "version": "1.0.0",
+    "description": "API REST (Amazon API Gateway HTTP API + AWS Lambda + DynamoDB) para el monitoreo de envíos agrícolas. x-lambda indica la función que atiende cada ruta."
+  },
+  "servers": [
+    {
+      "url": "https://{apiId}.execute-api.{region}.amazonaws.com/prod",
+      "variables": {
+        "apiId": {
+          "default": "api-id"
+        },
+        "region": {
+          "default": "us-east-2"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/telemetry": {
+      "post": {
+        "tags": [
+          "Telemetría"
+        ],
+        "x-lambda": "ingest_telemetry",
+        "summary": "Recibir una lectura o un lote de hasta 100 lecturas del dispositivo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ReadingInput"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "$ref": "#/components/schemas/ReadingInput"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lectura(s) guardada(s); incluye las alertas generadas"
+          },
+          "207": {
+            "description": "Lote guardado parcialmente"
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dispositivo o envío no registrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lectura duplicada o dispositivo no asignado al envío",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shipments": {
+      "get": {
+        "tags": [
+          "Envíos"
+        ],
+        "x-lambda": "get_shipments",
+        "summary": "Listar envíos",
+        "responses": {
+          "200": {
+            "description": "Listado de envíos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shipment"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Envíos"
+        ],
+        "x-lambda": "get_shipments",
+        "summary": "Registrar un envío",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipmentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Envío creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El envío ya existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shipments/{id}": {
+      "get": {
+        "tags": [
+          "Envíos"
+        ],
+        "x-lambda": "get_shipments",
+        "summary": "Detalle de un envío",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ENV-2026-001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envío",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Envío no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shipments/{id}/status": {
+      "patch": {
+        "tags": [
+          "Envíos"
+        ],
+        "x-lambda": "get_shipments",
+        "summary": "Actualizar estado, límites u observaciones",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ENV-2026-001"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Envío actualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Estado o límites inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Envío no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shipments/{id}/latest": {
+      "get": {
+        "tags": [
+          "Telemetría"
+        ],
+        "x-lambda": "get_telemetry",
+        "summary": "Última lectura y posición del envío",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ENV-2026-001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Última lectura",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reading"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El envío aún no tiene lecturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shipments/{id}/telemetry": {
+      "get": {
+        "tags": [
+          "Telemetría"
+        ],
+        "x-lambda": "get_telemetry",
+        "summary": "Historial de lecturas en orden cronológico",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ENV-2026-001"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lecturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reading"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "limit inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices": {
+      "get": {
+        "tags": [
+          "Dispositivos"
+        ],
+        "x-lambda": "get_shipments",
+        "summary": "Dispositivos IoT registrados",
+        "responses": {
+          "200": {
+            "description": "Dispositivos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Device"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts": {
+      "get": {
+        "tags": [
+          "Alertas"
+        ],
+        "x-lambda": "get_shipments",
+        "summary": "Alertas de temperatura y humedad",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ABIERTA",
+                "CERRADA"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alertas, de la más reciente a la más antigua",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ReadingInput": {
+        "type": "object",
+        "required": [
+          "device_id",
+          "shipment_id",
+          "timestamp",
+          "latitude",
+          "longitude",
+          "temperature_c",
+          "humidity_pct",
+          "speed_kmh"
+        ],
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "example": "AGT-ESP32-001"
+          },
+          "shipment_id": {
+            "type": "string",
+            "example": "ENV-2026-001"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "temperature_c": {
+            "type": "number",
+            "minimum": -40,
+            "maximum": 85
+          },
+          "humidity_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "speed_kmh": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "gps_valid": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "Reading": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ReadingInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "received_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "ShipmentInput": {
+        "type": "object",
+        "required": [
+          "shipment_id",
+          "product",
+          "origin",
+          "destination",
+          "device_id",
+          "temp_min",
+          "temp_max",
+          "hum_min",
+          "hum_max"
+        ],
+        "properties": {
+          "shipment_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{2,29}$",
+            "example": "ENV-2026-003"
+          },
+          "product": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "device_id": {
+            "type": "string"
+          },
+          "temp_min": {
+            "type": "number"
+          },
+          "temp_max": {
+            "type": "number"
+          },
+          "hum_min": {
+            "type": "number"
+          },
+          "hum_max": {
+            "type": "number"
+          },
+          "observations": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "Shipment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ShipmentInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "EN_TRANSITO",
+                  "ENTREGADO",
+                  "CANCELADO",
+                  "EN_REVISION"
+                ]
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "StatusUpdate": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "EN_TRANSITO",
+              "ENTREGADO",
+              "CANCELADO",
+              "EN_REVISION"
+            ]
+          },
+          "temp_min": {
+            "type": "number"
+          },
+          "temp_max": {
+            "type": "number"
+          },
+          "hum_min": {
+            "type": "number"
+          },
+          "hum_max": {
+            "type": "number"
+          },
+          "observations": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "registered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "properties": {
+          "shipment_id": {
+            "type": "string"
+          },
+          "alert_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "TEMP_ALTA",
+              "TEMP_BAJA",
+              "HUM_ALTA",
+              "HUM_BAJA"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "TEMP",
+              "HUM"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ABIERTA",
+              "CERRADA"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "limit_min": {
+            "type": "number"
+          },
+          "limit_max": {
+            "type": "number"
+          },
+          "device_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
