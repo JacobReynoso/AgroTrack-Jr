@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .card { @apply rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply btn bg-agro-700 text-white hover:bg-agro-800; }
+  .btn-secondary { @apply btn bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50; }
+  .input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-agro-600 focus:outline-none focus:ring-2 focus:ring-agro-100; }
+  .label { @apply mb-1 block text-sm font-medium text-slate-700; }
+  .field-error { @apply mt-1 text-xs text-red-600; }
+}
+
+.leaflet-container { z-index: 0; }
