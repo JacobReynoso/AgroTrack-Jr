@@ -1,0 +1,25 @@
+# Frontend
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Backend
+__pycache__/
+*.pyc
+.venv/
+*.zip
+backend/api_url.txt
+backend/cloudfront.txt
+
+# Firmware
+.pio/
+.vscode/
+*.bin
+*.hex
+config.h
+
+# Sistema
+.DS_Store
+Thumbs.db
