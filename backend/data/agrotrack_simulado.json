@@ -1,0 +1,601 @@
+{
+ "_descripcion": "Datos simulados de AgroTrack autorizados por el docente. minutes_ago se resta a la hora de carga para obtener el timestamp de cada lectura.",
+ "devices": [
+  {
+   "device_id": "AGT-ESP32-001",
+   "model": "ESP32 + SHT31 + GPS NEO-6M"
+  },
+  {
+   "device_id": "AGT-ESP32-002",
+   "model": "ESP32 + SHT31 + GPS NEO-6M"
+  },
+  {
+   "device_id": "AGT-ESP32-003",
+   "model": "ESP32 + SHT31 + GPS NEO-6M"
+  }
+ ],
+ "shipments": [
+  {
+   "shipment": {
+    "shipment_id": "ENV-2026-001",
+    "product": "Aguacate Hass",
+    "origin": "Uruapan, Mich.",
+    "destination": "Guadalajara, Jal.",
+    "device_id": "AGT-ESP32-001",
+    "temp_min": 5,
+    "temp_max": 8,
+    "hum_min": 85,
+    "hum_max": 95,
+    "observations": "Carga refrigerada, 18 tarimas"
+   },
+   "final_status": "EN_TRANSITO",
+   "readings": [
+    {
+     "minutes_ago": 352,
+     "latitude": 19.419876,
+     "longitude": -102.06299,
+     "temperature_c": 5.7,
+     "humidity_pct": 91.5,
+     "speed_kmh": 0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 342,
+     "latitude": 19.460419,
+     "longitude": -102.059401,
+     "temperature_c": 5.8,
+     "humidity_pct": 90.6,
+     "speed_kmh": 79.8,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 332,
+     "latitude": 19.497754,
+     "longitude": -102.059789,
+     "temperature_c": 6.4,
+     "humidity_pct": 90.8,
+     "speed_kmh": 76.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 322,
+     "latitude": 19.538719,
+     "longitude": -102.056298,
+     "temperature_c": 5.7,
+     "humidity_pct": 89.1,
+     "speed_kmh": 74.2,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 312,
+     "latitude": 19.57842,
+     "longitude": -102.054174,
+     "temperature_c": 6.2,
+     "humidity_pct": 92.2,
+     "speed_kmh": 71.2,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 302,
+     "latitude": 19.617181,
+     "longitude": -102.051134,
+     "temperature_c": 6.2,
+     "humidity_pct": 88.2,
+     "speed_kmh": 62.4,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 292,
+     "latitude": 19.656234,
+     "longitude": -102.049702,
+     "temperature_c": 6.1,
+     "humidity_pct": 92.3,
+     "speed_kmh": 83.9,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 282,
+     "latitude": 19.693162,
+     "longitude": -102.047432,
+     "temperature_c": 6.0,
+     "humidity_pct": 87.9,
+     "speed_kmh": 77.1,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 272,
+     "latitude": 19.731616,
+     "longitude": -102.044463,
+     "temperature_c": 6.3,
+     "humidity_pct": 91.4,
+     "speed_kmh": 85.2,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 262,
+     "latitude": 19.771944,
+     "longitude": -102.042313,
+     "temperature_c": 5.8,
+     "humidity_pct": 89.6,
+     "speed_kmh": 81.7,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 252,
+     "latitude": 19.811858,
+     "longitude": -102.040695,
+     "temperature_c": 6.0,
+     "humidity_pct": 88.5,
+     "speed_kmh": 55.5,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 242,
+     "latitude": 19.84893,
+     "longitude": -102.040248,
+     "temperature_c": 5.7,
+     "humidity_pct": 91.9,
+     "speed_kmh": 56.7,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 232,
+     "latitude": 19.87606,
+     "longitude": -102.061175,
+     "temperature_c": 5.9,
+     "humidity_pct": 89.3,
+     "speed_kmh": 80.4,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 222,
+     "latitude": 19.892924,
+     "longitude": -102.09575,
+     "temperature_c": 5.6,
+     "humidity_pct": 90.1,
+     "speed_kmh": 65.8,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 212,
+     "latitude": 19.909321,
+     "longitude": -102.1343,
+     "temperature_c": 7.6,
+     "humidity_pct": 89.1,
+     "speed_kmh": 59.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 202,
+     "latitude": 19.926192,
+     "longitude": -102.167232,
+     "temperature_c": 8.4,
+     "humidity_pct": 90.4,
+     "speed_kmh": 81.6,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 192,
+     "latitude": 19.943562,
+     "longitude": -102.202489,
+     "temperature_c": 8.9,
+     "humidity_pct": 90.1,
+     "speed_kmh": 69.3,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 182,
+     "latitude": 19.963463,
+     "longitude": -102.23636,
+     "temperature_c": 8.2,
+     "humidity_pct": 90.5,
+     "speed_kmh": 77.4,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 172,
+     "latitude": 19.97983,
+     "longitude": -102.273933,
+     "temperature_c": 5.7,
+     "humidity_pct": 89.5,
+     "speed_kmh": 61.5,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 162,
+     "latitude": 19.986712,
+     "longitude": -102.310185,
+     "temperature_c": 6.3,
+     "humidity_pct": 87.7,
+     "speed_kmh": 73.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 152,
+     "latitude": 19.986116,
+     "longitude": -102.349072,
+     "temperature_c": 6.3,
+     "humidity_pct": 89.8,
+     "speed_kmh": 0.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 142,
+     "latitude": 19.987328,
+     "longitude": -102.387701,
+     "temperature_c": 5.8,
+     "humidity_pct": 91.1,
+     "speed_kmh": 0.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 132,
+     "latitude": 19.986009,
+     "longitude": -102.426696,
+     "temperature_c": 5.7,
+     "humidity_pct": 90.1,
+     "speed_kmh": 80.9,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 122,
+     "latitude": 19.989103,
+     "longitude": -102.465349,
+     "temperature_c": 6.0,
+     "humidity_pct": 92.3,
+     "speed_kmh": 60.3,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 112,
+     "latitude": 19.988625,
+     "longitude": -102.50311,
+     "temperature_c": 6.3,
+     "humidity_pct": 89.4,
+     "speed_kmh": 69.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 102,
+     "latitude": 19.988253,
+     "longitude": -102.544124,
+     "temperature_c": 5.9,
+     "humidity_pct": 87.9,
+     "speed_kmh": 65.1,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 92,
+     "latitude": 19.991482,
+     "longitude": -102.582915,
+     "temperature_c": 5.9,
+     "humidity_pct": 88.8,
+     "speed_kmh": 71.4,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 82,
+     "latitude": 19.990408,
+     "longitude": -102.623757,
+     "temperature_c": 6.2,
+     "humidity_pct": 89.6,
+     "speed_kmh": 70.4,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 72,
+     "latitude": 19.989792,
+     "longitude": -102.66237,
+     "temperature_c": 5.9,
+     "humidity_pct": 89.9,
+     "speed_kmh": 59.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 62,
+     "latitude": 19.989648,
+     "longitude": -102.699095,
+     "temperature_c": 6.2,
+     "humidity_pct": 91.5,
+     "speed_kmh": 81.9,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 52,
+     "latitude": 20.001536,
+     "longitude": -102.738892,
+     "temperature_c": 6.3,
+     "humidity_pct": 88.7,
+     "speed_kmh": 86.5,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 42,
+     "latitude": 20.015356,
+     "longitude": -102.773506,
+     "temperature_c": 6.3,
+     "humidity_pct": 90.7,
+     "speed_kmh": 68.5,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 32,
+     "latitude": 20.029673,
+     "longitude": -102.810555,
+     "temperature_c": 6.2,
+     "humidity_pct": 91.7,
+     "speed_kmh": 77.1,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 22,
+     "latitude": 20.046167,
+     "longitude": -102.845049,
+     "temperature_c": 6.4,
+     "humidity_pct": 84.1,
+     "speed_kmh": 60.2,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 12,
+     "latitude": 20.059329,
+     "longitude": -102.881762,
+     "temperature_c": 6.0,
+     "humidity_pct": 83.2,
+     "speed_kmh": 72.8,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 2,
+     "latitude": 20.076098,
+     "longitude": -102.915775,
+     "temperature_c": 5.7,
+     "humidity_pct": 82.6,
+     "speed_kmh": 73.3,
+     "gps_valid": true
+    }
+   ],
+   "simulator_route": [
+    [
+     20.089192,
+     -102.947914
+    ],
+    [
+     20.102286,
+     -102.980053
+    ],
+    [
+     20.11538,
+     -103.012192
+    ],
+    [
+     20.128474,
+     -103.044331
+    ],
+    [
+     20.141567,
+     -103.07647
+    ],
+    [
+     20.154661,
+     -103.108609
+    ],
+    [
+     20.167755,
+     -103.140748
+    ],
+    [
+     20.180849,
+     -103.172888
+    ],
+    [
+     20.193943,
+     -103.205027
+    ],
+    [
+     20.207037,
+     -103.237166
+    ],
+    [
+     20.220131,
+     -103.269305
+    ],
+    [
+     20.233224,
+     -103.301444
+    ],
+    [
+     20.246318,
+     -103.333583
+    ],
+    [
+     20.259412,
+     -103.365722
+    ],
+    [
+     20.272506,
+     -103.397861
+    ],
+    [
+     20.2856,
+     -103.43
+    ],
+    [
+     20.332362,
+     -103.41995
+    ],
+    [
+     20.379125,
+     -103.4099
+    ],
+    [
+     20.425887,
+     -103.39985
+    ],
+    [
+     20.47265,
+     -103.3898
+    ],
+    [
+     20.519413,
+     -103.37975
+    ],
+    [
+     20.566175,
+     -103.3697
+    ],
+    [
+     20.612938,
+     -103.35965
+    ],
+    [
+     20.6597,
+     -103.3496
+    ]
+   ]
+  },
+  {
+   "shipment": {
+    "shipment_id": "ENV-2026-002",
+    "product": "Jitomate",
+    "origin": "Sayula, Jal.",
+    "destination": "Guadalajara, Jal.",
+    "device_id": "AGT-ESP32-002",
+    "temp_min": 10,
+    "temp_max": 15,
+    "hum_min": 85,
+    "hum_max": 95,
+    "observations": "Entrega en CEDA Guadalajara"
+   },
+   "final_status": "ENTREGADO",
+   "readings": [
+    {
+     "minutes_ago": 1570,
+     "latitude": 19.883372,
+     "longitude": -103.598642,
+     "temperature_c": 12.1,
+     "humidity_pct": 90.7,
+     "speed_kmh": 0.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1560,
+     "latitude": 19.944864,
+     "longitude": -103.589634,
+     "temperature_c": 12.6,
+     "humidity_pct": 91.7,
+     "speed_kmh": 62.3,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1550,
+     "latitude": 20.008492,
+     "longitude": -103.581508,
+     "temperature_c": 12.8,
+     "humidity_pct": 90.4,
+     "speed_kmh": 72.9,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1540,
+     "latitude": 20.069909,
+     "longitude": -103.569301,
+     "temperature_c": 12.6,
+     "humidity_pct": 91.7,
+     "speed_kmh": 61.1,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1530,
+     "latitude": 20.132124,
+     "longitude": -103.561589,
+     "temperature_c": 12.2,
+     "humidity_pct": 89.9,
+     "speed_kmh": 84.3,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1520,
+     "latitude": 20.19319,
+     "longitude": -103.539539,
+     "temperature_c": 12.9,
+     "humidity_pct": 90.7,
+     "speed_kmh": 80.1,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1510,
+     "latitude": 20.248218,
+     "longitude": -103.513294,
+     "temperature_c": 12.7,
+     "humidity_pct": 91.7,
+     "speed_kmh": 63.6,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1500,
+     "latitude": 20.306825,
+     "longitude": -103.488093,
+     "temperature_c": 12.9,
+     "humidity_pct": 89.4,
+     "speed_kmh": 75.7,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1490,
+     "latitude": 20.365471,
+     "longitude": -103.461422,
+     "temperature_c": 12.4,
+     "humidity_pct": 88.1,
+     "speed_kmh": 74.3,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1480,
+     "latitude": 20.420702,
+     "longitude": -103.434929,
+     "temperature_c": 12.3,
+     "humidity_pct": 91.8,
+     "speed_kmh": 78.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1470,
+     "latitude": 20.478999,
+     "longitude": -103.412591,
+     "temperature_c": 12.1,
+     "humidity_pct": 91.1,
+     "speed_kmh": 61.2,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1460,
+     "latitude": 20.54199,
+     "longitude": -103.390251,
+     "temperature_c": 12.9,
+     "humidity_pct": 90.2,
+     "speed_kmh": 62.0,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1450,
+     "latitude": 20.599707,
+     "longitude": -103.372417,
+     "temperature_c": 12.6,
+     "humidity_pct": 90.9,
+     "speed_kmh": 53.9,
+     "gps_valid": true
+    },
+    {
+     "minutes_ago": 1440,
+     "latitude": 20.658086,
+     "longitude": -103.351508,
+     "temperature_c": 12.6,
+     "humidity_pct": 88.5,
+     "speed_kmh": 0.0,
+     "gps_valid": true
+    }
+   ]
+  }
+ ]
+}
