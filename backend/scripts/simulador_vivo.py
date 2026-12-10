@@ -3,7 +3,15 @@ import json, os, random, sys, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta backend/
-API = open(os.path.join(BASE, "api_url.txt")).read().strip()
+def api_url():
+    """URL de la API tomada de backend/outputs.env (lo genera deploy_backend.sh)."""
+    for line in open(os.path.join(BASE, "outputs.env")):
+        if line.startswith("VITE_API_GATEWAY_URL="):
+            return line.split("=", 1)[1].strip()
+    raise SystemExit("No se encontró VITE_API_GATEWAY_URL en backend/outputs.env")
+
+
+API = api_url()
 ship = json.load(open(os.path.join(BASE, "data", "agrotrack_simulado.json")))["shipments"][0]
 count = int(sys.argv[1]) if len(sys.argv) > 1 else 4
 for lat, lon in ship["simulator_route"][:count]:
