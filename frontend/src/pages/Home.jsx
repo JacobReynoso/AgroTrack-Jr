@@ -47,7 +47,7 @@ export default function Home() {
         <section className="card space-y-3">
           <h2 className="font-semibold text-slate-800">Accesos rápidos</h2>
           <Link to="/envios" className="btn-primary w-full">Gestionar envíos y rastreo</Link>
-          <Link to="/registro" className="btn-secondary w-full">Registrar nuevo envío</Link>
+          <Link to="/envios/nuevo" className="btn-secondary w-full">Registrar nuevo envío</Link>
         </section>
       </div>
     </div>

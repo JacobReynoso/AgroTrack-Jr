@@ -3,12 +3,22 @@ import json, os, subprocess, sys, urllib.request, urllib.error
 from datetime import datetime, timedelta, timezone
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta backend/
-API = open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "api_url.txt")).read().strip()
+def api_url():
+    """URL de la API tomada de backend/outputs.env (lo genera deploy_backend.sh)."""
+    for line in open(os.path.join(BASE, "outputs.env")):
+        if line.startswith("VITE_API_GATEWAY_URL="):
+            return line.split("=", 1)[1].strip()
+    raise SystemExit("No se encontró VITE_API_GATEWAY_URL en backend/outputs.env")
+
+
+API = sys.argv[1] if len(sys.argv) > 1 else api_url()
+# POST /shipments requiere sesión: exportar AGROTRACK_TOKEN con el IdToken de un usuario ADMIN u OPERADOR.
+TOKEN = os.environ.get("AGROTRACK_TOKEN", "")
 DATA = json.load(open(os.path.join(BASE, "data", "agrotrack_simulado.json")))
 
 
 def call(method, path, body=None):
-    req = urllib.request.Request(API + path, method=method, headers={"Content-Type": "application/json"},
+    req = urllib.request.Request(API + path, method=method, headers={"Content-Type": "application/json", **({"Authorization": f"Bearer {TOKEN}"} if TOKEN else {})},
                                  data=json.dumps(body).encode() if body is not None else None)
     try:
         with urllib.request.urlopen(req) as r:

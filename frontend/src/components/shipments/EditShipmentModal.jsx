@@ -38,7 +38,7 @@ export default function EditShipmentModal({ shipment, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={`Modificar envío ${shipment.shipment_id}`} onClose={onClose}>
+    <Modal title={`Actualizar estado del envío ${shipment.shipment_id}`} onClose={onClose}>
       <form onSubmit={save} className="space-y-4">
         <div>
           <label className="label" htmlFor="status">Estado del envío</label>

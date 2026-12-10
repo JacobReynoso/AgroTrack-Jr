@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { useOutletContext, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import VehicleMap from '../components/map/VehicleMap';
 import MetricsChart from '../components/map/MetricsChart';
 import EditShipmentModal from '../components/shipments/EditShipmentModal';
+import DeleteShipmentModal from '../components/shipments/DeleteShipmentModal';
+import ReceiptButton from '../components/shipments/ReceiptButton';
+import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/common/StatusBadge';
 import ErrorMessage from '../components/common/ErrorMessage';
 import Skeleton, { Spinner } from '../components/common/Skeleton';
@@ -16,6 +19,9 @@ export default function ShipmentDetail() {
   const { shipment, latest, telemetry } = useShipment(id);
   const route = useMap(telemetry.data);
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const { isAdmin } = useAuth();
+  const navigate = useNavigate();
   const s = shipment.data;
 
   if (shipment.error) return <ErrorMessage error={shipment.error} onRetry={shipment.refresh} />;
@@ -35,8 +41,14 @@ export default function ShipmentDetail() {
                 Dispositivo {s.device_id} · Temp. {s.temp_min} a {s.temp_max} °C · Humedad {s.hum_min} a {s.hum_max} %
               </p>
               {s.observations && <p className="mt-1 text-xs text-slate-500">Observaciones: {s.observations}</p>}
+              {s.created_by && <p className="mt-1 text-xs text-slate-400">Registrado por {s.created_by}</p>}
             </div>
-            <button className="btn-primary" onClick={() => setEditing(true)}>Modificar envío</button>
+            <div className="flex flex-wrap items-center gap-2">
+              <ReceiptButton shipment={s} />
+              <button className="btn-primary" onClick={() => setEditing(true)}>Actualizar estado</button>
+              {isAdmin && <Link to={`/envios/${s.shipment_id}/editar`} className="btn-secondary">Editar</Link>}
+              {isAdmin && <button className="btn-danger" onClick={() => setDeleting(true)}>Eliminar</button>}
+            </div>
           </div>
         )}
       </div>
@@ -64,6 +76,13 @@ export default function ShipmentDetail() {
           shipment={s}
           onClose={() => setEditing(false)}
           onSaved={(updated) => { shipment.setData(updated); setEditing(false); refreshList(); }}
+        />
+      )}
+      {deleting && s && (
+        <DeleteShipmentModal
+          shipment={s}
+          onClose={() => setDeleting(false)}
+          onDeleted={() => { refreshList(); navigate('/envios'); }}
         />
       )}
     </div>

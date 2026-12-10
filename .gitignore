@@ -12,6 +12,8 @@ __pycache__/
 *.zip
 backend/api_url.txt
 backend/cloudfront.txt
+backend/outputs.env
+.pytest_cache/
 
 # Firmware
 .pio/

@@ -1,1 +1,0 @@
-# Sin dependencias externas: boto3 ya viene incluido en el runtime python3.12 de AWS Lambda.

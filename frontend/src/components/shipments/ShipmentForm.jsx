@@ -22,8 +22,12 @@ export function validateShipment(v) {
   return e;
 }
 
-export default function ShipmentForm({ devices, onSubmit, submitting }) {
-  const [values, setValues] = useState(EMPTY);
+const toForm = (s) => Object.fromEntries(Object.keys(EMPTY).map((k) => [k, s[k] ?? '']));
+
+/** Formulario de alta y de edición (en edición el identificador no se modifica). */
+export default function ShipmentForm({ devices, onSubmit, submitting, initial = null, submitLabel = 'Registrar envío' }) {
+  const editing = Boolean(initial);
+  const [values, setValues] = useState(() => (initial ? toForm(initial) : EMPTY));
   const [errors, setErrors] = useState({});
   const set = (f) => (ev) => setValues({ ...values, [f]: ev.target.value });
 
@@ -35,7 +39,7 @@ export default function ShipmentForm({ devices, onSubmit, submitting }) {
     const payload = { ...values, shipment_id: values.shipment_id.trim().toUpperCase() };
     ['temp_min', 'temp_max', 'hum_min', 'hum_max'].forEach((f) => { payload[f] = Number(values[f]); });
     const ok = await onSubmit(payload);
-    if (ok) setValues(EMPTY);
+    if (ok && !editing) setValues(EMPTY);
   };
 
   const Field = ({ name, label, children }) => (
@@ -49,7 +53,7 @@ export default function ShipmentForm({ devices, onSubmit, submitting }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        {Field({ name: 'shipment_id', label: 'Identificador de envío *', children: <input id="shipment_id" className="input uppercase" placeholder="ENV-2026-003" value={values.shipment_id} onChange={set('shipment_id')} /> })}
+        {Field({ name: 'shipment_id', label: 'Identificador de envío *', children: <input id="shipment_id" className="input uppercase disabled:bg-slate-100" placeholder="ENV-2026-003" value={values.shipment_id} onChange={set('shipment_id')} disabled={editing} /> })}
         {Field({ name: 'product', label: 'Producto agrícola *', children: (
           <>
             <input id="product" className="input" list="products" placeholder="Selecciona o escribe" value={values.product} onChange={set('product')} />
@@ -74,8 +78,8 @@ export default function ShipmentForm({ devices, onSubmit, submitting }) {
       </fieldset>
       {Field({ name: 'observations', label: 'Observaciones', children: <textarea id="observations" rows="2" maxLength="500" className="input" value={values.observations} onChange={set('observations')} /> })}
       <div className="flex justify-end gap-2">
-        <button type="button" className="btn-secondary" onClick={() => { setValues(EMPTY); setErrors({}); }}>Limpiar</button>
-        <button type="submit" className="btn-primary" disabled={submitting}>{submitting ? 'Registrando...' : 'Registrar envío'}</button>
+        {!editing && <button type="button" className="btn-secondary" onClick={() => { setValues(EMPTY); setErrors({}); }}>Limpiar</button>}
+        <button type="submit" className="btn-primary" disabled={submitting}>{submitting ? 'Guardando...' : submitLabel}</button>
       </div>
     </form>
   );
