@@ -5,9 +5,10 @@ import { getReceipt } from '../../services/api';
 /** Abre el comprobante del envío mediante una URL prefirmada de S3 (vigencia de 5 minutos). */
 export default function ReceiptButton({ shipment, className = 'btn-secondary' }) {
   const [loading, setLoading] = useState(false);
-  if (shipment.receipt_status !== 'GENERADO') {
+  if (shipment.receipt_status === 'PENDIENTE') {
     return <span className="text-xs text-slate-500">Comprobante en generación...</span>;
   }
+  if (shipment.receipt_status !== 'GENERADO') return null; // envíos registrados antes del módulo de comprobantes
   const open = async () => {
     const win = window.open('', '_blank');
     setLoading(true);
