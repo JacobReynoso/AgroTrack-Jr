@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "AgroTrack API",
-    "version": "1.0.0",
-    "description": "API REST (Amazon API Gateway HTTP API + AWS Lambda + DynamoDB) para el monitoreo de envíos agrícolas. x-lambda indica la función que atiende cada ruta."
+    "version": "2.0.0",
+    "description": "API REST (Amazon API Gateway HTTP API + AWS Lambda + DynamoDB) para el monitoreo de envíos agrícolas. Todas las rutas, excepto POST /telemetry, requieren el IdToken de Amazon Cognito en el encabezado Authorization (Bearer). Roles: ADMIN (CRUD completo) y OPERADOR (consulta, registro y cambio de estado). x-lambda indica el handler que atiende cada ruta."
   },
   "servers": [
     {
@@ -24,7 +24,7 @@
         "tags": [
           "Telemetría"
         ],
-        "x-lambda": "ingest_telemetry",
+        "x-lambda": "telemetry_ingest",
         "summary": "Recibir una lectura o un lote de hasta 100 lecturas del dispositivo",
         "requestBody": {
           "required": true,
@@ -94,7 +94,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/shipments": {
@@ -102,7 +103,7 @@
         "tags": [
           "Envíos"
         ],
-        "x-lambda": "get_shipments",
+        "x-lambda": "shipments",
         "summary": "Listar envíos",
         "responses": {
           "200": {
@@ -127,14 +128,39 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ]
       },
       "post": {
         "tags": [
           "Envíos"
         ],
-        "x-lambda": "get_shipments",
+        "x-lambda": "shipments",
         "summary": "Registrar un envío",
         "requestBody": {
           "required": true,
@@ -186,8 +212,34 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ],
+        "description": "Valida los datos, guarda el envío con receipt_status=PENDIENTE y responde 201. La Lambda generate-receipt genera el comprobante de forma asíncrona mediante DynamoDB Streams."
       }
     },
     "/shipments/{id}": {
@@ -195,7 +247,7 @@
         "tags": [
           "Envíos"
         ],
-        "x-lambda": "get_shipments",
+        "x-lambda": "shipments",
         "summary": "Detalle de un envío",
         "parameters": [
           {
@@ -238,6 +290,197 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Envíos"
+        ],
+        "x-lambda": "shipments",
+        "summary": "Editar los datos de un envío (solo ADMIN)",
+        "description": "No cambia el estado. No se permite en envíos ENTREGADO o CANCELADO.",
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ENV-2026-001"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipmentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Envío actualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o envío finalizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requiere rol ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Envío no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Envíos"
+        ],
+        "x-lambda": "shipments",
+        "summary": "Eliminar un envío y su comprobante (solo ADMIN)",
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ENV-2026-001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envío eliminado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requiere rol ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Envío no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El envío está en tránsito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -247,7 +490,7 @@
         "tags": [
           "Envíos"
         ],
-        "x-lambda": "get_shipments",
+        "x-lambda": "shipments",
         "summary": "Actualizar estado, límites u observaciones",
         "parameters": [
           {
@@ -310,8 +553,33 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ]
       }
     },
     "/shipments/{id}/latest": {
@@ -319,7 +587,7 @@
         "tags": [
           "Telemetría"
         ],
-        "x-lambda": "get_telemetry",
+        "x-lambda": "telemetry_query",
         "summary": "Última lectura y posición del envío",
         "parameters": [
           {
@@ -362,8 +630,33 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ]
       }
     },
     "/shipments/{id}/telemetry": {
@@ -371,7 +664,7 @@
         "tags": [
           "Telemetría"
         ],
-        "x-lambda": "get_telemetry",
+        "x-lambda": "telemetry_query",
         "summary": "Historial de lecturas en orden cronológico",
         "parameters": [
           {
@@ -427,8 +720,33 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ]
       }
     },
     "/devices": {
@@ -436,7 +754,7 @@
         "tags": [
           "Dispositivos"
         ],
-        "x-lambda": "get_shipments",
+        "x-lambda": "shipments",
         "summary": "Dispositivos IoT registrados",
         "responses": {
           "200": {
@@ -461,8 +779,33 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ]
       }
     },
     "/alerts": {
@@ -470,7 +813,7 @@
         "tags": [
           "Alertas"
         ],
-        "x-lambda": "get_shipments",
+        "x-lambda": "shipments",
         "summary": "Alertas de temperatura y humedad",
         "parameters": [
           {
@@ -501,6 +844,111 @@
           },
           "500": {
             "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token o no es válido (autorizador JWT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol del usuario no permite la acción",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ]
+      }
+    },
+    "/shipments/{id}/receipt": {
+      "get": {
+        "tags": [
+          "Comprobantes"
+        ],
+        "x-lambda": "shipments",
+        "summary": "URL prefirmada (5 min) del comprobante del envío",
+        "security": [
+          {
+            "cognitoJwt": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ENV-2026-001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comprobante disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "folio": {
+                      "type": "string",
+                      "example": "CMP-ENV-2026-005-20261210"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "integer",
+                      "example": 300
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Envío no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El comprobante aún se está generando",
             "content": {
               "application/json": {
                 "schema": {
@@ -674,6 +1122,27 @@
               "updated_at": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "created_by": {
+                "type": "string",
+                "example": "operador@correo.com"
+              },
+              "receipt_status": {
+                "type": "string",
+                "enum": [
+                  "PENDIENTE",
+                  "GENERADO"
+                ]
+              },
+              "receipt_folio": {
+                "type": "string"
+              },
+              "receipt_key": {
+                "type": "string"
+              },
+              "receipt_generated_at": {
+                "type": "string",
+                "format": "date-time"
               }
             }
           }
@@ -781,6 +1250,14 @@
             "format": "date-time"
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "cognitoJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "IdToken de Amazon Cognito (grupo de usuarios agrotrack-users)."
       }
     }
   }
